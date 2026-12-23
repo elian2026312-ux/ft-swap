@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://rpc.anubispace.org https://rpc2.anubispace.org">
+<meta name="robots" content="noindex">
+<title>FT 抢兑</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f4;color:#1c211e;font:15px/1.5 -apple-system,"PingFang SC",sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px}
+header,.row,.line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 12px}
+section{background:#fff;border:1px solid #d9deda;border-radius:8px;padding:18px;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid section{margin-top:0}.grid{margin-top:14px}
+.line{padding:4px 0}.line span:first-child,small{color:#647069}
+#pool{font-weight:600}.ok{color:#08753c}.bad{color:#b3261e}
+label{display:block;margin:10px 0 4px;color:#647069;font-size:13px}
+input[type=text]{width:100%;min-width:0;padding:10px;border:1px solid #b9c2bc;border-radius:6px;font:inherit;font-size:16px}
+button{padding:10px 14px;border:1px solid #b9c2bc;border-radius:6px;background:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{width:100%;margin-top:10px;padding:14px;color:#fff;font-weight:600;border:0}
+#buyGo{background:#08753c}#sellGo{background:#b3261e}
+.wide{width:100%;margin-top:12px}.auto{display:flex;gap:8px;color:inherit;font-size:15px}
+#wallets{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#log{max-height:220px;overflow:auto;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:640px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<header><h1>FT 抢兑</h1><div id="wallets"></div></header>
+<section>
+<div class="line"><span>交易池</span><span id="pool">读取中</span></div>
+<div class="line"><span>1 fLGNS 可换</span><span id="price">-</span></div>
+<div class="line"><span>我的 fLGNS / FT</span><span id="balances">-</span></div>
+</section>
+<div class="grid">
+<section>
+<h2>买入 FT</h2>
+<label for="buyAmt">付出 fLGNS</label><div class="row"><input id="buyAmt" type="text" inputmode="decimal"><button id="buyMax">全部</button></div>
+<div class="line"><span>预计得到</span><span id="buyOut">-</span></div>
+<button class="wide" id="buyApprove">授权 fLGNS</button>
+<button class="go" id="buyGo">一键抢</button>
+<label class="auto"><input id="auto" type="checkbox">开盘后自动弹出钱包（一次）</label>
+</section>
+<section>
+<h2>卖出 FT</h2>
+<label for="sellAmt">卖出 FT</label><div class="row"><input id="sellAmt" type="text" inputmode="decimal"><button id="sellMax">全部</button></div>
+<div class="line"><span>预计得到</span><span id="sellOut">-</span></div>
+<button class="wide" id="sellApprove">授权 FT</button>
+<button class="go" id="sellGo">一键卖出</button>
+</section>
+</div>
+<section><details><summary>设置</summary>
+<label for="floor">最低接受：1 fLGNS 换多少 FT</label><input id="floor" type="text" inputmode="decimal" value="3">
+<label for="slip">滑点 %</label><input id="slip" type="text" inputmode="decimal" value="10">
+<label for="gasMul">Gas 价格倍数</label><input id="gasMul" type="text" inputmode="decimal" value="2">
+<div class="line"><span>池内 fLGNS / FT</span><span id="reserves">-</span></div>
+<div class="line"><span>卖出税</span><span id="tax">-</span></div>
+<div class="line"><span>手续费余额 DAI</span><span id="gas">-</span></div>
+</details></section>
+<section><h2>记录</h2><div id="log"></div></section>
+</main><script src="app.js?v=2"></script></body></html>
