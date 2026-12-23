@@ -67,12 +67,12 @@ async function plan(side) {
   return { amount, expected, min };
 }
 
-async function send(to, data) {
+async function send(to, data, from) {
   if (Number(await provider.request({ method: 'eth_chainId' })) !== Number(CHAIN)) await switchChain();
   const mul = parse('gasMul', 2);
   if (!mul || mul < 100n || mul > 10000n) throw new Error('Gas 倍数要在 1 到 100 之间');
-  const from = account;
   const [gas, price] = await Promise.all([rpc('eth_estimateGas', [{ from, to, data }]), rpc('eth_gasPrice', [])]);
+  if (from !== account) throw new Error('钱包账号已切换，请重新操作');
   const hash = await provider.request({
     method: 'eth_sendTransaction',
     params: [{ from, to, data, value: '0x0', gas: '0x' + (BigInt(gas) * 13n / 10n).toString(16), gasPrice: '0x' + (BigInt(price) * mul / 100n).toString(16) }],
@@ -106,15 +106,15 @@ async function run(label, action) {
 const approve = side => run('授权', async () => {
   const amount = parse(side + 'Amt');
   if (!amount) throw new Error('请先填写数量，只授权这个数量');
-  await send(sides[side].token, '0x095ea7b3' + word(ROUTER) + word(amount));
+  await send(sides[side].token, '0x095ea7b3' + word(ROUTER) + word(amount), account);
 });
 const swap = side => run(side === 'buy' ? '买入' : '卖出', async () => {
-  const s = sides[side], { amount, min } = await plan(side);
-  if (await balanceOf(s.token, account) < amount) throw new Error(s.name + ' 余额不足');
-  if (await allowance(s.token, account) < amount) throw new Error('授权额度不够，请先授权 ' + s.name);
+  const who = account, s = sides[side], { amount, min } = await plan(side);
+  if (await balanceOf(s.token, who) < amount) throw new Error(s.name + ' 余额不足');
+  if (await allowance(s.token, who) < amount) throw new Error('授权额度不够，请先授权 ' + s.name);
   const deadline = Math.floor(Date.now() / 1000) + 180;
   log(`最少得到 ${fmt(min)} ${s.out}，请在钱包确认`);
-  await send(ROUTER, '0x5c11d795' + word(amount) + word(min) + word(160) + word(account) + word(deadline) + word(2) + s.path.map(word).join(''));
+  await send(ROUTER, '0x5c11d795' + word(amount) + word(min) + word(160) + word(who) + word(deadline) + word(2) + s.path.map(word).join(''), who);
 });
 
 function buttons() {
